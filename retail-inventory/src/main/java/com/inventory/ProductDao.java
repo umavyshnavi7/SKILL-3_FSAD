@@ -1,5 +1,6 @@
 package com.inventory;
 
+import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
@@ -14,9 +15,9 @@ public class ProductDao {
             tx = session.beginTransaction();
             session.persist(product);
             tx.commit();
-        } catch (Exception e) {
+        } catch (HibernateException e) {
             if (tx != null) tx.rollback();
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to add product", e);
         }
     }
 
@@ -24,6 +25,8 @@ public class ProductDao {
     public Product getProduct(int id) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.get(Product.class, id);
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to get product with id: " + id, e);
         }
     }
 
@@ -31,6 +34,8 @@ public class ProductDao {
     public List<Product> getAllProducts() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product", Product.class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to get all products", e);
         }
     }
 
@@ -46,9 +51,9 @@ public class ProductDao {
                 session.merge(product);
                 tx.commit();
             }
-        } catch (Exception e) {
+        } catch (HibernateException e) {
             if (tx != null) tx.rollback();
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to update product with id: " + id, e);
         }
     }
 
@@ -62,9 +67,9 @@ public class ProductDao {
                 session.remove(product);
                 tx.commit();
             }
-        } catch (Exception e) {
+        } catch (HibernateException e) {
             if (tx != null) tx.rollback();
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to delete product with id: " + id, e);
         }
     }
 
@@ -72,6 +77,8 @@ public class ProductDao {
     public List<Product> getProductsSortedByPriceAsc() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product ORDER BY price ASC", Product.class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to sort products by price ASC", e);
         }
     }
 
@@ -79,6 +86,8 @@ public class ProductDao {
     public List<Product> getProductsSortedByPriceDesc() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product ORDER BY price DESC", Product.class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to sort products by price DESC", e);
         }
     }
 
@@ -86,6 +95,8 @@ public class ProductDao {
     public List<Product> getProductsSortedByQuantityDesc() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product ORDER BY quantity DESC", Product.class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to sort products by quantity", e);
         }
     }
 
@@ -94,6 +105,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product", Product.class)
                     .setFirstResult(0).setMaxResults(3).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to get first page", e);
         }
     }
 
@@ -102,6 +115,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product", Product.class)
                     .setFirstResult(3).setMaxResults(3).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to get second page", e);
         }
     }
 
@@ -109,13 +124,18 @@ public class ProductDao {
     public long countAllProducts() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("SELECT COUNT(p) FROM Product p", Long.class).uniqueResult();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to count products", e);
         }
     }
 
     // Task 6b: Count products where quantity > 0
     public long countInStockProducts() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("SELECT COUNT(p) FROM Product p WHERE p.quantity > 0", Long.class).uniqueResult();
+            return session.createQuery(
+                    "SELECT COUNT(p) FROM Product p WHERE p.quantity > 0", Long.class).uniqueResult();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to count in-stock products", e);
         }
     }
 
@@ -123,7 +143,10 @@ public class ProductDao {
     public List<Object[]> countByDescription() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
-                    "SELECT p.description, COUNT(p) FROM Product p GROUP BY p.description", Object[].class).list();
+                    "SELECT p.description, COUNT(p) FROM Product p GROUP BY p.description",
+                    Object[].class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to count by description", e);
         }
     }
 
@@ -131,7 +154,10 @@ public class ProductDao {
     public Object[] getMinMaxPrice() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
-                    "SELECT MIN(p.price), MAX(p.price) FROM Product p", Object[].class).uniqueResult();
+                    "SELECT MIN(p.price), MAX(p.price) FROM Product p",
+                    Object[].class).uniqueResult();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to get min/max price", e);
         }
     }
 
@@ -139,7 +165,10 @@ public class ProductDao {
     public List<Object[]> groupByDescription() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
-                    "SELECT p.description, COUNT(p), AVG(p.price) FROM Product p GROUP BY p.description", Object[].class).list();
+                    "SELECT p.description, COUNT(p), AVG(p.price) FROM Product p GROUP BY p.description",
+                    Object[].class).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to group by description", e);
         }
     }
 
@@ -151,6 +180,8 @@ public class ProductDao {
                     .setParameter("min", minPrice)
                     .setParameter("max", maxPrice)
                     .list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to filter by price range", e);
         }
     }
 
@@ -159,6 +190,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product p WHERE p.name LIKE :pattern", Product.class)
                     .setParameter("pattern", prefix + "%").list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to search by name prefix", e);
         }
     }
 
@@ -167,6 +200,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product p WHERE p.name LIKE :pattern", Product.class)
                     .setParameter("pattern", "%" + suffix).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to search by name suffix", e);
         }
     }
 
@@ -175,6 +210,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product p WHERE p.name LIKE :pattern", Product.class)
                     .setParameter("pattern", "%" + substring + "%").list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to search by name substring", e);
         }
     }
 
@@ -183,6 +220,8 @@ public class ProductDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery("FROM Product p WHERE LENGTH(p.name) = :len", Product.class)
                     .setParameter("len", length).list();
+        } catch (HibernateException e) {
+            throw new RuntimeException("Failed to search by name length", e);
         }
     }
 }

@@ -21,23 +21,17 @@ public class ProductServlet extends HttpServlet {
         res.setStatus(204);
     }
 
-    // GET /api/products
-    // GET /api/products/sort?by=price&order=asc|desc
-    // GET /api/products/sort?by=quantity
-    // GET /api/products/page?page=1|2
-    // GET /api/products/stats
-    // GET /api/products/filter?minPrice=&maxPrice=
-    // GET /api/products/search?type=starts|ends|contains|length&value=
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         setCors(res);
-        res.setContentType("application/json");
-        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();
+        res.setContentType("application/json;charset=UTF-8");
 
+        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();
         Object result;
-        switch (path) {
-            case "/sort" -> {
-                String by = req.getParameter("by");
+
+        try {
+            if ("/sort".equals(path)) {
+                String by    = req.getParameter("by");
                 String order = req.getParameter("order");
                 if ("quantity".equals(by)) {
                     result = dao.getProductsSortedByQuantityDesc();
@@ -46,85 +40,120 @@ public class ProductServlet extends HttpServlet {
                 } else {
                     result = dao.getProductsSortedByPriceAsc();
                 }
-            }
-            case "/page" -> {
+
+            } else if ("/page".equals(path)) {
                 String page = req.getParameter("page");
                 result = "2".equals(page) ? dao.getSecondPage() : dao.getFirstPage();
-            }
-            case "/stats" -> {
+
+            } else if ("/stats".equals(path)) {
                 Object[] minMax = dao.getMinMaxPrice();
                 List<Map<String, Object>> groups = new ArrayList<>();
                 for (Object[] row : dao.groupByDescription()) {
                     Map<String, Object> g = new LinkedHashMap<>();
                     g.put("description", row[0]);
-                    g.put("count", row[1]);
-                    g.put("avgPrice", row[2]);
+                    g.put("count",       row[1]);
+                    g.put("avgPrice",    row[2]);
                     groups.add(g);
                 }
                 List<Map<String, Object>> countByDesc = new ArrayList<>();
                 for (Object[] row : dao.countByDescription()) {
                     Map<String, Object> g = new LinkedHashMap<>();
                     g.put("description", row[0]);
-                    g.put("count", row[1]);
+                    g.put("count",       row[1]);
                     countByDesc.add(g);
                 }
                 Map<String, Object> stats = new LinkedHashMap<>();
-                stats.put("totalCount", dao.countAllProducts());
-                stats.put("inStockCount", dao.countInStockProducts());
-                stats.put("minPrice", minMax[0]);
-                stats.put("maxPrice", minMax[1]);
+                stats.put("totalCount",        dao.countAllProducts());
+                stats.put("inStockCount",       dao.countInStockProducts());
+                stats.put("minPrice",           minMax != null ? minMax[0] : null);
+                stats.put("maxPrice",           minMax != null ? minMax[1] : null);
                 stats.put("groupByDescription", groups);
                 stats.put("countByDescription", countByDesc);
                 result = stats;
-            }
-            case "/filter" -> {
-                double min = Double.parseDouble(req.getParameter("minPrice"));
-                double max = Double.parseDouble(req.getParameter("maxPrice"));
-                result = dao.getProductsByPriceRange(min, max);
-            }
-            case "/search" -> {
-                String type = req.getParameter("type");
-                String value = req.getParameter("value");
-                result = switch (type) {
-                    case "ends"     -> dao.getProductsNameEndsWith(value);
-                    case "contains" -> dao.getProductsNameContains(value);
-                    case "length"   -> dao.getProductsNameByLength(Integer.parseInt(value));
-                    default         -> dao.getProductsNameStartsWith(value);
-                };
-            }
-            default -> result = dao.getAllProducts();
-        }
 
-        res.getWriter().write(mapper.writeValueAsString(result));
+            } else if ("/filter".equals(path)) {
+                String minParam = req.getParameter("minPrice");
+                String maxParam = req.getParameter("maxPrice");
+                if (minParam == null || maxParam == null) {
+                    res.setStatus(400);
+                    res.getWriter().write("{\"error\":\"minPrice and maxPrice are required\"}");
+                    return;
+                }
+                double min = Double.parseDouble(minParam);
+                double max = Double.parseDouble(maxParam);
+                result = dao.getProductsByPriceRange(min, max);
+
+            } else if ("/search".equals(path)) {
+                String type  = req.getParameter("type");
+                String value = req.getParameter("value");
+                if (type == null || value == null) {
+                    res.setStatus(400);
+                    res.getWriter().write("{\"error\":\"type and value are required\"}");
+                    return;
+                }
+                if ("ends".equals(type)) {
+                    result = dao.getProductsNameEndsWith(value);
+                } else if ("contains".equals(type)) {
+                    result = dao.getProductsNameContains(value);
+                } else if ("length".equals(type)) {
+                    result = dao.getProductsNameByLength(Integer.parseInt(value));
+                } else {
+                    result = dao.getProductsNameStartsWith(value);
+                }
+
+            } else {
+                result = dao.getAllProducts();
+            }
+
+            res.getWriter().write(mapper.writeValueAsString(result));
+
+        } catch (NumberFormatException e) {
+            res.setStatus(400);
+            res.getWriter().write("{\"error\":\"Invalid numeric parameter\"}");
+        } catch (Exception e) {
+            res.setStatus(500);
+            res.getWriter().write("{\"error\":\"Internal server error\"}");
+        }
     }
 
-    // POST /api/products  body: { name, description, price, quantity }
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
         setCors(res);
-        res.setContentType("application/json");
-        Product p = mapper.readValue(req.getInputStream(), Product.class);
-        dao.addProduct(p);
-        res.setStatus(201);
-        res.getWriter().write(mapper.writeValueAsString(p));
+        res.setContentType("application/json;charset=UTF-8");
+        try {
+            Product p = mapper.readValue(req.getInputStream(), Product.class);
+            dao.addProduct(p);
+            res.setStatus(201);
+            res.getWriter().write(mapper.writeValueAsString(p));
+        } catch (Exception e) {
+            res.setStatus(500);
+            res.getWriter().write("{\"error\":\"Failed to add product\"}");
+        }
     }
 
-    // DELETE /api/products/{id}
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse res) throws IOException {
         setCors(res);
         String path = req.getPathInfo();
         if (path != null && path.length() > 1) {
-            int id = Integer.parseInt(path.substring(1));
-            dao.deleteProduct(id);
-            res.setStatus(204);
+            try {
+                int id = Integer.parseInt(path.substring(1));
+                dao.deleteProduct(id);
+                res.setStatus(204);
+            } catch (NumberFormatException e) {
+                res.setStatus(400);
+                res.getWriter().write("{\"error\":\"Invalid product id\"}");
+            } catch (Exception e) {
+                res.setStatus(500);
+                res.getWriter().write("{\"error\":\"Failed to delete product\"}");
+            }
         } else {
             res.setStatus(400);
         }
     }
 
     private void setCors(HttpServletResponse res) {
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Origin",  "*");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     }

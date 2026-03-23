@@ -9,14 +9,14 @@ public class Main {
 
         // Task 2: Insert 8 products
         System.out.println("=== INSERT PRODUCTS ===");
-        dao.addProduct(new Product("Laptop",      "Electronics", 75000.00, 10));
-        dao.addProduct(new Product("Mouse",        "Electronics",   999.00, 50));
-        dao.addProduct(new Product("Keyboard",     "Electronics",  3500.00, 30));
-        dao.addProduct(new Product("Monitor",      "Electronics", 18000.00,  8));
-        dao.addProduct(new Product("Headphones",   "Electronics",  4500.00, 20));
-        dao.addProduct(new Product("USB Hub",      "Accessories",  1200.00, 40));
-        dao.addProduct(new Product("Webcam",       "Electronics",  3200.00, 15));
-        dao.addProduct(new Product("Desk Lamp",    "Accessories",   850.00,  0));
+        dao.addProduct(new Product("Laptop",     "Electronics", 75000.00, 10));
+        dao.addProduct(new Product("Mouse",      "Electronics",   999.00, 50));
+        dao.addProduct(new Product("Keyboard",   "Electronics",  3500.00, 30));
+        dao.addProduct(new Product("Monitor",    "Electronics", 18000.00,  8));
+        dao.addProduct(new Product("Headphones", "Electronics",  4500.00, 20));
+        dao.addProduct(new Product("USB Hub",    "Accessories",  1200.00, 40));
+        dao.addProduct(new Product("Webcam",     "Electronics",  3200.00, 15));
+        dao.addProduct(new Product("Desk Lamp",  "Accessories",   850.00,  0));
 
         // Task 3a: Sort by price ASC
         System.out.println("\n=== SORT BY PRICE ASC ===");
@@ -48,15 +48,20 @@ public class Main {
 
         // Task 6c: Count grouped by description
         System.out.println("\n=== COUNT BY DESCRIPTION ===");
-        dao.countByDescription();
+        for (Object[] row : dao.countByDescription()) {
+            System.out.println("  Description: " + row[0] + " | Count: " + row[1]);
+        }
 
         // Task 6d: Min and max price
         System.out.println("\n=== MIN & MAX PRICE ===");
-        dao.getMinMaxPrice();
+        Object[] minMax = dao.getMinMaxPrice();
+        System.out.println("  Min Price: " + minMax[0] + " | Max Price: " + minMax[1]);
 
         // Task 7: GROUP BY description
         System.out.println("\n=== GROUP BY DESCRIPTION ===");
-        dao.groupByDescription();
+        for (Object[] row : dao.groupByDescription()) {
+            System.out.println("  Description: " + row[0] + " | Count: " + row[1] + " | Avg Price: " + row[2]);
+        }
 
         // Task 8: WHERE price range
         System.out.println("\n=== PRODUCTS PRICED BETWEEN 1000 AND 5000 ===");
