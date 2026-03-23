@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Retail Inventory – HQL Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>🛒 Retail Inventory</h1>
+    <p>HQL Sorting · Pagination · Aggregates · Filters</p>
+  </header>
+
+  <main>
+
+    <!-- Add Product -->
+    <section class="card">
+      <h2>Add Product</h2>
+      <form id="addForm">
+        <input type="text"   id="name"        placeholder="Name"        required />
+        <input type="text"   id="description" placeholder="Description" required />
+        <input type="number" id="price"       placeholder="Price"       step="0.01" required />
+        <input type="number" id="quantity"    placeholder="Quantity"    required />
+        <button type="submit">Add</button>
+      </form>
+    </section>
+
+    <!-- All Products -->
+    <section class="card">
+      <h2>All Products</h2>
+      <button onclick="loadAll()">Load All</button>
+      <div id="allProducts"></div>
+    </section>
+
+    <!-- Sorting -->
+    <section class="card">
+      <h2>Sort Products</h2>
+      <div class="btn-row">
+        <button onclick="sort('price','asc')">Price ↑ ASC</button>
+        <button onclick="sort('price','desc')">Price ↓ DESC</button>
+        <button onclick="sort('quantity','desc')">Quantity ↓ DESC</button>
+      </div>
+      <div id="sortResult"></div>
+    </section>
+
+    <!-- Pagination -->
+    <section class="card">
+      <h2>Pagination (3 per page)</h2>
+      <div class="btn-row">
+        <button onclick="paginate(1)">Page 1 (first 3)</button>
+        <button onclick="paginate(2)">Page 2 (next 3)</button>
+      </div>
+      <div id="pageResult"></div>
+    </section>
+
+    <!-- Aggregates & Stats -->
+    <section class="card">
+      <h2>Aggregates &amp; Stats</h2>
+      <button onclick="loadStats()">Load Stats</button>
+      <div id="statsResult"></div>
+    </section>
+
+    <!-- Price Range Filter -->
+    <section class="card">
+      <h2>Filter by Price Range</h2>
+      <div class="inline-form">
+        <input type="number" id="minPrice" placeholder="Min Price" value="1000" />
+        <input type="number" id="maxPrice" placeholder="Max Price" value="5000" />
+        <button onclick="filterByPrice()">Filter</button>
+      </div>
+      <div id="filterResult"></div>
+    </section>
+
+    <!-- LIKE Search -->
+    <section class="card">
+      <h2>Search by Name (LIKE)</h2>
+      <div class="inline-form">
+        <select id="searchType">
+          <option value="starts">Starts with</option>
+          <option value="ends">Ends with</option>
+          <option value="contains">Contains</option>
+          <option value="length">Exact length</option>
+        </select>
+        <input type="text" id="searchValue" placeholder="Enter value" />
+        <button onclick="searchByName()">Search</button>
+      </div>
+      <div id="searchResult"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

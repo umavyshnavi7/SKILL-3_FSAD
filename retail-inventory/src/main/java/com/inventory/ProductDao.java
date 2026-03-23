@@ -2,7 +2,6 @@ package com.inventory;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import org.hibernate.query.Query;
 
 import java.util.List;
 
@@ -15,19 +14,23 @@ public class ProductDao {
             tx = session.beginTransaction();
             session.persist(product);
             tx.commit();
-            System.out.println("Added: " + product);
         } catch (Exception e) {
             if (tx != null) tx.rollback();
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
-    // READ
+    // READ by id
     public Product getProduct(int id) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Product product = session.get(Product.class, id);
-            System.out.println("Retrieved: " + product);
-            return product;
+            return session.get(Product.class, id);
+        }
+    }
+
+    // READ all
+    public List<Product> getAllProducts() {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("FROM Product", Product.class).list();
         }
     }
 
@@ -42,13 +45,10 @@ public class ProductDao {
                 product.setQuantity(newQuantity);
                 session.merge(product);
                 tx.commit();
-                System.out.println("Updated: " + product);
-            } else {
-                System.out.println("Product not found with id: " + id);
             }
         } catch (Exception e) {
             if (tx != null) tx.rollback();
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
@@ -61,13 +61,10 @@ public class ProductDao {
             if (product != null) {
                 session.remove(product);
                 tx.commit();
-                System.out.println("Deleted product with id: " + id);
-            } else {
-                System.out.println("Product not found with id: " + id);
             }
         } catch (Exception e) {
             if (tx != null) tx.rollback();
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 
@@ -122,30 +119,27 @@ public class ProductDao {
         }
     }
 
-    // Task 6c: Count products grouped by description
-    public void countByDescription() {
+    // Task 6c: Count grouped by description
+    public List<Object[]> countByDescription() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Object[]> results = session.createQuery(
+            return session.createQuery(
                     "SELECT p.description, COUNT(p) FROM Product p GROUP BY p.description", Object[].class).list();
-            results.forEach(r -> System.out.println("  Description: " + r[0] + " | Count: " + r[1]));
         }
     }
 
     // Task 6d: Min and max price
-    public void getMinMaxPrice() {
+    public Object[] getMinMaxPrice() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Object[] result = session.createQuery(
+            return session.createQuery(
                     "SELECT MIN(p.price), MAX(p.price) FROM Product p", Object[].class).uniqueResult();
-            System.out.println("  Min Price: " + result[0] + " | Max Price: " + result[1]);
         }
     }
 
-    // Task 7: GROUP BY description
-    public void groupByDescription() {
+    // Task 7: GROUP BY description with avg price
+    public List<Object[]> groupByDescription() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Object[]> results = session.createQuery(
+            return session.createQuery(
                     "SELECT p.description, COUNT(p), AVG(p.price) FROM Product p GROUP BY p.description", Object[].class).list();
-            results.forEach(r -> System.out.println("  Description: " + r[0] + " | Count: " + r[1] + " | Avg Price: " + r[2]));
         }
     }
 

@@ -1,0 +1,125 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  color: #222;
+}
+
+header {
+  background: #1a73e8;
+  color: #fff;
+  padding: 24px 32px;
+}
+header h1 { font-size: 1.8rem; }
+header p  { font-size: 0.95rem; opacity: 0.85; margin-top: 4px; }
+
+main {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: #1a73e8;
+  border-bottom: 2px solid #e8f0fe;
+  padding-bottom: 8px;
+}
+
+/* Forms */
+form#addForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+form#addForm button { grid-column: span 2; }
+
+.inline-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.inline-form input, .inline-form select { flex: 1; min-width: 120px; }
+
+input, select {
+  padding: 9px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  width: 100%;
+}
+input:focus, select:focus { outline: none; border-color: #1a73e8; }
+
+button {
+  padding: 9px 18px;
+  background: #1a73e8;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+button:hover { background: #1558b0; }
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 0.88rem;
+}
+th {
+  background: #e8f0fe;
+  color: #1a73e8;
+  padding: 10px 12px;
+  text-align: left;
+}
+td { padding: 9px 12px; border-bottom: 1px solid #f0f0f0; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: #e8f0fe;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-box .val { font-size: 1.6rem; font-weight: 700; color: #1a73e8; }
+.stat-box .lbl { font-size: 0.8rem; color: #555; margin-top: 4px; }
+
+/* Delete button in table */
+.del-btn {
+  background: #e53935;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+.del-btn:hover { background: #b71c1c; }
+
+.empty { color: #888; font-size: 0.9rem; margin-top: 12px; }
